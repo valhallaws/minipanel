@@ -37,12 +37,36 @@
             <button type="button" class="secondary" wire:click="installPuppeteer" wire:loading.attr="disabled">Instalar Puppeteer y Chrome</button>
         </div>
         <form class="laravel-command" @submit.prevent="$wire.set('tool', tab, false); $wire.set('command', commands[tab], false); $wire.runCommand()">
-            <label for="laravel-command-{{ $site->id }}" x-text="tab === 'artisan' ? 'php artisan' : tab"></label><input id="laravel-command-{{ $site->id }}" x-model="commands[tab]" :list="tab === 'artisan' ? 'artisan-suggestions-{{ $site->id }}-{{ $repositoryId }}' : null" placeholder="Comando…" autocomplete="off" required>
-            <datalist id="artisan-suggestions-{{ $site->id }}-{{ $repositoryId }}">
-                @foreach($artisanSuggestions as $suggestion)
-                    <option wire:key="artisan-suggestion-{{ $repositoryId }}-{{ $suggestion['name'] }}" value="{{ $suggestion['name'] }}" label="{{ $suggestion['description'] }}"></option>
-                @endforeach
-            </datalist>
+            <label for="laravel-command-{{ $site->id }}" x-text="tab === 'artisan' ? 'php artisan' : tab"></label>
+            <div class="artisan-input" x-data="artisanAutocomplete()" wire:key="command-input-{{ $site->id }}-{{ $repositoryId }}">
+                <input
+                    id="laravel-command-{{ $site->id }}"
+                    x-ref="commandInput"
+                    x-model="commands[tab]"
+                    @input="if (tab === 'artisan') suggest($event.target.value, $wire.artisanSuggestions)"
+                    @keydown="navigate($event)"
+                    @blur="closeSuggestions()"
+                    :role="tab === 'artisan' ? 'combobox' : null"
+                    :aria-autocomplete="tab === 'artisan' ? 'list' : null"
+                    :aria-expanded="tab === 'artisan' ? String(matches.length > 0) : null"
+                    :aria-controls="tab === 'artisan' ? 'artisan-options-{{ $site->id }}' : null"
+                    :aria-activedescendant="selected >= 0 ? 'artisan-option-{{ $site->id }}-' + selected : null"
+                    placeholder="Comando…"
+                    autocomplete="off"
+                    required
+                >
+                <div id="artisan-options-{{ $site->id }}" role="listbox" aria-label="Comandos Artisan"
+                     class="artisan-options" x-ref="options" x-show="matches.length" x-cloak wire:ignore
+                     @mousedown.prevent>
+                    <template x-for="(item, index) in matches" :key="item.name">
+                        <div role="option" :id="'artisan-option-{{ $site->id }}-' + index"
+                             :aria-selected="String(selected === index)" @click="choose(item)">
+                            <code x-text="item.name"></code>
+                            <small x-text="item.description"></small>
+                        </div>
+                    </template>
+                </div>
+            </div>
             <button class="secondary" aria-label="Ejecutar comando" title="Ejecutar" wire:loading.attr="disabled">▷</button>
             <button type="button" class="ghost" x-show="tab === 'artisan'" wire:click="inspectLaravel" wire:loading.attr="disabled" title="Actualizar comandos registrados">↻ Comandos</button>
         </form>

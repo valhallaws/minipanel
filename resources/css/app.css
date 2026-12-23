@@ -10,6 +10,7 @@
 @import './app-layout.css';
 @import './git-manager.css';
 @import './git-progress.css';
+@import './artisan-autocomplete.css';
 
 .readiness-list>div{display:grid;grid-template-columns:auto minmax(150px,.4fr) 1fr;gap:10px;align-items:center;padding:13px 0;border-top:1px solid #edf0ec}.readiness-list .dot{margin:0}@media(max-width:700px){.readiness-list>div{grid-template-columns:auto 1fr}.readiness-list .muted{grid-column:2}}
 .two-factor-qr{display:block;width:200px;height:200px;margin:18px 0;background:#fff}.two-factor-qr svg{display:block;width:200px;height:200px}

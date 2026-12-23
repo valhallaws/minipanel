@@ -71,8 +71,9 @@ class LaravelManagerTest extends TestCase
         Process::fake(fn () => Process::result(json_encode(['maintenance' => false, 'commands' => $commands])));
         Livewire::actingAs(User::factory()->create())->test(LaravelManager::class, ['site' => $repository->site])
             ->call('inspectLaravel')->assertSet('artisanSuggestions', $commands)
-            ->assertSee('value="about"', false)->assertSee('value="orders:sync"', false)
-            ->assertSee('Sync &lt;orders&gt;', false);
+            ->assertSee('role="listbox"', false)
+            ->assertDontSee('<datalist', false)
+            ->assertDontSee('Sync <orders>', false);
         Process::assertRan(fn ($process) => in_array('laravel-state', $process->command, true) && json_decode($process->input, true)['directory'] === 'apps/erp');
         Queue::assertNothingPushed();
         $this->assertDatabaseCount('deployments', 0);

@@ -1,6 +1,9 @@
 import './dns-map';
 import './database-transfer';
+import { artisanAutocomplete } from './artisan-autocomplete';
 import { Passkeys } from '@laravel/passkeys';
+
+window.artisanAutocomplete = artisanAutocomplete;
 
 const passkeyError = (error) => error?.message || 'No se pudo completar la operación con passkey.';
 
